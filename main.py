@@ -9,6 +9,9 @@ df["combined_text"] = df["title"].fillna("") + " " + df["text"].fillna("")
 df["combined_text"] = df["combined_text"].astype(str)
 
 test = pd.read_csv("task-1-building-and-testing-the-model-bmwalex\Hazards_UNLABELLED_TEST.csv")
+test["combined_text"] = test["title"].fillna("") + " " + test["text"].fillna("")
+test["combined_text"] = test["combined_text"].astype(str)
+
 # df["title"] = df["title"].astype(str)
 # df["text"] = df["text"].astype(str)
 df = df.drop(["title", "text"], axis=1)
@@ -23,10 +26,9 @@ from sklearn.preprocessing import LabelEncoder
 
 le = LabelEncoder()
 Y["hazard-type"] = le.fit_transform(Y["hazard-type"])
-test["hazard-type"] = le.transform(test["hazard-type"])
 
 Y["product-category"] = le.fit_transform(Y["product-category"])
-test["product-category"] = le.transform(test["product-category"])
+
 
 from sklearn.model_selection import train_test_split
 
@@ -93,6 +95,8 @@ print("Product Category Report:\n", classification_report(y_test["product-catego
 pipeline.fit(X, Y)
 final_pred = pipeline.predict(test)
 
-submission = pd.DataFrame({"id" : range(0, test.shape[0]), "target": final_pred})
+submission_df = pd.DataFrame(final_pred, columns=["hazard-type", "product-category"])
+submission_df["hazard-type"] = le.inverse_transform(submission_df["hazard-type"])
+submission_df["product-category"] = le.inverse_transform(submission_df["product-category"])
 
-submission.to_csv('submission.csv', index= False)
+submission_df.to_csv("submission.csv", index=False)
