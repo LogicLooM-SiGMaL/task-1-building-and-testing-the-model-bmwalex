@@ -24,10 +24,12 @@ Y = df[["hazard-type", "product-category"]]
 
 from sklearn.preprocessing import LabelEncoder
 
-le = LabelEncoder()
-Y["hazard-type"] = le.fit_transform(Y["hazard-type"])
+hazard_le = LabelEncoder()
+product_le = LabelEncoder()
 
-Y["product-category"] = le.fit_transform(Y["product-category"])
+Y["hazard-type"] = hazard_le.fit_transform(Y["hazard-type"])
+
+Y["product-category"] = product_le.fit_transform(Y["product-category"])
 
 
 from sklearn.model_selection import train_test_split
@@ -95,8 +97,9 @@ print("Product Category Report:\n", classification_report(y_test["product-catego
 pipeline.fit(X, Y)
 final_pred = pipeline.predict(test)
 
-submission_df = pd.DataFrame(final_pred, columns=["hazard-type", "product-category"])
-submission_df["hazard-type"] = le.inverse_transform(submission_df["hazard-type"])
-submission_df["product-category"] = le.inverse_transform(submission_df["product-category"])
+submission_df = pd.DataFrame(final_pred, columns=["hazard", "product"])
+submission_df.insert(0, "ID", test["ID"])
+submission_df["hazard"] = hazard_le.inverse_transform(submission_df["hazard"])
+submission_df["product"] = product_le.inverse_transform(submission_df["product"])
 
 submission_df.to_csv("submission.csv", index=False)
