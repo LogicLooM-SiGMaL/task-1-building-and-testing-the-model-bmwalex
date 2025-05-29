@@ -4,11 +4,11 @@ import pandas as pd
 from sklearn.metrics import classification_report
 from sklearn.metrics import f1_score
 
-df = pd.read_csv("task-1-building-and-testing-the-model-bmwalex\Hazards_LABELLED_TRAIN.csv")
+df = pd.read_csv("Hazards_LABELLED_TRAIN.csv")
 df["combined_text"] = df["title"].fillna("") + " " + df["text"].fillna("")
 df["combined_text"] = df["combined_text"].astype(str)
 
-test = pd.read_csv("task-1-building-and-testing-the-model-bmwalex\Hazards_UNLABELLED_TEST.csv")
+test = pd.read_csv("Hazards_UNLABELLED_TEST.csv")
 test["combined_text"] = test["title"].fillna("") + " " + test["text"].fillna("")
 test["combined_text"] = test["combined_text"].astype(str)
 
@@ -21,7 +21,7 @@ Y = df[["hazard-type", "product-category"]]
 # print(X.columns, Y.columns)
 #print(df.isna().sum())
 
-
+#test = test.drop(test[test['ID'] == '19 Quebec'].index)
 from sklearn.preprocessing import LabelEncoder
 
 hazard_le = LabelEncoder()
@@ -75,7 +75,11 @@ ct = ColumnTransformer(transformers=[("tfid_text", TfidfVectorizer(stop_words="e
                                      ('country_encode', OneHotEncoder(), ['country']),
                                      ('standard_scale', StandardScaler(), ['year', 'month', 'day'])])
 
-pipeline = Pipeline(steps=([('preprocessing', ct), ('classifier', MultiOutputClassifier(LogisticRegression(max_iter=1000)))]))
+from xgboost import XGBClassifier
+
+pipeline = Pipeline(steps=([('preprocessing', ct), ('classifier', MultiOutputClassifier(XGBClassifier(use_label_encoder=False, eval_metric='mlogloss')))]))
+
+#pipeline = Pipeline(steps=([('preprocessing', ct), ('classifier', MultiOutputClassifier(LogisticRegression(max_iter=1000)))]))
 
 pipeline.fit(x_train, y_train)
 
@@ -102,4 +106,4 @@ submission_df.insert(0, "ID", test["ID"])
 submission_df["hazard"] = hazard_le.inverse_transform(submission_df["hazard"])
 submission_df["product"] = product_le.inverse_transform(submission_df["product"])
 
-submission_df.to_csv("submission.csv", index=False)
+submission_df.to_csv("preds.csv", index=False)
